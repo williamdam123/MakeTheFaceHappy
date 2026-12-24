@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6c982">
+    <title>Make The Face Happy</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="game-canvas" aria-label="3D game world"></canvas>
+
+      <section id="main-menu" class="screen menu-screen">
+        <div class="menu-card">
+          <div class="eyebrow">A LITTLE SUNSHINE, A LOT OF ZOMBIES</div>
+          <h1>Make The<br><span>Face Happy</span></h1>
+          <p class="menu-copy">Brighten the day, one zombie at a time.</p>
+          <div class="menu-actions">
+            <button id="play-button" class="button button-primary">Play</button>
+            <button id="how-button" class="button button-secondary">How to Play</button>
+            <button id="exit-button" class="button button-secondary">Exit</button>
+          </div>
+          <div class="menu-extras">
+            <button id="customize-button" class="text-button">Customize character</button>
+            <button id="saves-button" class="text-button">Save slots</button>
+          </div>
+          <div id="customize-panel" class="subpanel hidden">
+            <label>Character
+              <select id="character-gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </label>
+            <label>Outfit
+              <select id="character-color">
+                <option value="#477de8">Sky blue</option>
+                <option value="#e95687">Rose</option>
+                <option value="#8b62db">Violet</option>
+                <option value="#e39439">Sunset</option>
+                <option value="#39a981">Mint</option>
+              </select>
+            </label>
+          </div>
+          <div id="saves-panel" class="subpanel hidden">
+            <label>Slot
+              <select id="save-slot"></select>
+            </label>
+            <div class="save-actions">
+              <button id="save-button" class="small-button">Save here</button>
+              <button id="load-button" class="small-button">Load slot</button>
+              <button id="delete-save-button" class="small-button">Delete</button>
+            </div>
+            <p id="save-status" class="status-text">Choose one of 15 slots.</p>
+          </div>
+        </div>
+        <div class="menu-note">A cheerful little 3D arcade game</div>
+      </section>
+
+      <section id="how-screen" class="screen dialog-screen hidden">
+        <article class="dialog-card">
+          <div class="eyebrow">READY, AIM, SMILE</div>
+          <h2>How to Play</h2>
+          <ul class="instruction-list">
+            <li><b>W A S D</b> move around the sunny town.</li>
+            <li>Move the mouse to aim, <b>left-click</b> to shoot, and <b>right-drag</b> to turn the camera.</li>
+            <li>Scroll the wheel to switch between first-person and third-person views.</li>
+            <li>Your mood moves through Angry, Sad, Neutral, Wow, then Happy at each 25% milestone.</li>
+            <li>Only happy-faced zombies fill your happy bar: each takedown adds exactly 5%.</li>
+            <li>Take down zombies to fill your happy bar before 2:00 runs out.</li>
+            <li>Keep an eye on your health. Zombies get tougher every round.</li>
+            <li>Press <b>P</b> to pause, <b>M</b> in pause to return to menu, <b>R</b> to restart.</li>
+            <li>Save, load, or delete progress using any of the 15 save slots.</li>
+          </ul>
+          <button id="how-back" class="button button-primary">Got it!</button>
+        </article>
+      </section>
+
+      <section id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-pill"><span>ROUND</span><strong id="round-value">1</strong></div>
+          <div class="timer-pill"><span>TIME</span><strong id="timer-value">2:00</strong></div>
+          <div class="hud-pill"><span>TAKEDOWNS</span><strong id="score-value">0</strong></div>
+          <button id="pause-button" class="icon-button" aria-label="Pause">Ⅱ</button>
+        </div>
+        <div class="bars">
+          <div class="bar-block">
+            <div class="bar-label"><span>YOUR HEALTH</span><span id="health-label">100%</span></div>
+            <div class="bar-track"><div id="health-bar" class="bar-fill health-fill"></div></div>
+          </div>
+          <div class="bar-block happy-block">
+            <div class="bar-label happy-label-row">
+              <span>HAPPY-O-METER</span>
+              <span id="happy-mood" class="happy-mood" data-stage="angry">
+                <svg id="happy-face" class="emotion-face mood-angry" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle id="happy-face-circle" cx="12" cy="12" r="10.5"></circle>
+                  <path id="happy-face-brows" d="M7 8 L10 9 M14 9 L17 8"></path>
+                  <circle id="happy-face-eye-left" class="face-eye" cx="8.5" cy="11.5" r="1"></circle>
+                  <circle id="happy-face-eye-right" class="face-eye" cx="15.5" cy="11.5" r="1"></circle>
+                  <path id="happy-face-mouth" d="M8 18 Q12 13 16 18"></path>
+                </svg>
+                <strong id="happy-mood-label">ANGRY</strong>
+              </span>
+              <span id="happy-label">0%</span>
+            </div>
+            <div class="bar-track happy-track">
+              <div id="happy-bar" class="bar-fill happy-fill"></div>
+              <i class="happy-tick" style="left:25%"></i>
+              <i class="happy-tick" style="left:50%"></i>
+              <i class="happy-tick" style="left:75%"></i>
+            </div>
+          </div>
+        </div>
+        <div id="target-health-wrap" class="target-health hidden">
+          <span> ZOMBIE </span>
+          <div class="bar-track"><div id="target-health-bar" class="bar-fill health-fill"></div></div>
+        </div>
+        <div class="crosshair"><i></i><b></b></div>
+        <div class="controls-hint">WASD MOVE <span>•</span> MOUSE AIM / CLICK SHOOT <span>•</span> SCROLL POV</div>
+        <div id="toast" class="toast"></div>
+        <div class="sound-dock">
+          <div class="volume-control">
+            <label for="music-volume">MUSIC</label>
+            <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Music volume">
+          </div>
+          <div class="volume-control">
+            <label for="effects-volume">SFX</label>
+            <input id="effects-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Sound effects volume">
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen dialog-screen hidden">
+        <article class="dialog-card pause-card">
+          <div class="eyebrow">TAKE A BREATHER</div>
+          <h2>Paused</h2>
+          <p>Your progress is safe right here.</p>
+          <div class="pause-actions">
+            <button id="resume-button" class="button button-primary">Resume</button>
+            <button id="pause-save-button" class="button button-secondary">Save this run</button>
+            <button id="pause-delete-save-button" class="button button-secondary">Delete selected save</button>
+            <button id="menu-button" class="button button-secondary">Game Menu <span class="key-label">M</span></button>
+            <button id="restart-button" class="button button-secondary">Restart round <span class="key-label">R</span></button>
+          </div>
+          <div class="pause-save-row">
+            <label for="pause-save-slot">Save slot</label>
+            <select id="pause-save-slot"></select>
+            <p id="pause-save-status" class="status-text"></p>
+          </div>
+        </article>
+      </section>
+
+      <section id="result-screen" class="screen dialog-screen hidden">
+        <article class="dialog-card">
+          <div class="eyebrow" id="result-eyebrow">GOOD WORK!</div>
+          <h2 id="result-title">Round complete!</h2>
+          <p id="result-copy"></p>
+          <button id="result-button" class="button button-primary">Next round</button>
+          <button id="result-menu-button" class="button button-secondary">Game Menu</button>
+        </article>
+      </section>
+    </main>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
